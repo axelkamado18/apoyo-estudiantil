@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EstudiApp Colombia</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#F8F7FF;color:#1a1a2e;min-height:100vh;display:flex;flex-direction:column}
+  
+  /* Header */
+  .header{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo-icon{width:40px;height:40px;background:linear-gradient(135deg,#4F46E5,#7C3AED);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  .logo-title{font-size:18px;font-weight:600;color:#1a1a2e}
+  .logo-sub{font-size:12px;color:#6b7280}
+  .header-right{display:flex;align-items:center;gap:8px}
+  .mode-btn{padding:7px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #e5e7eb;background:#fff;color:#6b7280;transition:all .15s}
+  .mode-btn.active{background:#4F46E5;color:#fff;border-color:#4F46E5}
+
+  /* Layout */
+  .app-body{display:flex;flex:1;height:calc(100vh - 65px);overflow:hidden}
+  
+  /* Sidebar */
+  .sidebar{width:230px;min-width:230px;background:#fff;border-right:1px solid #e5e7eb;padding:16px 10px;overflow-y:auto}
+  .sidebar-section{margin-bottom:20px}
+  .sidebar-label{font-size:10.5px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;padding:0 8px;margin-bottom:8px}
+  .sub-btn{width:100%;text-align:left;padding:9px 10px;border-radius:8px;border:none;background:transparent;font-size:13px;color:#6b7280;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s;margin-bottom:2px}
+  .sub-btn:hover{background:#F3F4F6;color:#1a1a2e}
+  .sub-btn.active{background:#EEF2FF;color:#4F46E5;font-weight:500}
+  .sub-btn .badge{font-size:10px;padding:2px 7px;border-radius:20px;margin-left:auto;font-weight:500}
+  .b10{background:#FEF3C7;color:#92400E}
+  .b11{background:#FCE7F3;color:#9D174D}
+  .bU{background:#DBEAFE;color:#1E40AF}
+
+  /* Main area */
+  .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  
+  /* Topic bar */
+  .topic-bar{padding:10px 20px;border-bottom:1px solid #e5e7eb;background:#fff;display:flex;align-items:center;gap:8px}
+  .topic-chip{padding:5px 12px;border-radius:20px;border:1px solid #e5e7eb;font-size:12px;cursor:pointer;background:#fff;color:#6b7280;transition:all .15s;white-space:nowrap}
+  .topic-chip:hover{border-color:#4F46E5;color:#4F46E5;background:#EEF2FF}
+
+  /* Chat */
+  .chat-area{flex:1;overflow-y:auto;padding:24px 20px;display:flex;flex-direction:column;gap:16px}
+  .welcome{background:linear-gradient(135deg,#4F46E5 0%,#7C3AED 100%);border-radius:16px;padding:24px;color:#fff}
+  .welcome h2{font-size:20px;font-weight:600;margin-bottom:8px}
+  .welcome p{font-size:14px;opacity:.9;line-height:1.6}
+  .welcome-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+  .w-chip{padding:5px 12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;font-size:12px}
+  
+  .msg-wrap{display:flex;flex-direction:column;gap:4px;max-width:82%}
+  .msg-wrap.user-wrap{align-self:flex-end;align-items:flex-end}
+  .msg-wrap.bot-wrap{align-self:flex-start;align-items:flex-start}
+  .msg-label{font-size:11px;color:#9ca3af;display:flex;align-items:center;gap:4px}
+  .bubble{padding:13px 16px;border-radius:14px;font-size:14px;line-height:1.7}
+  .bubble.user{background:#4F46E5;color:#fff;border-bottom-right-radius:4px}
+  .bubble.bot{background:#fff;color:#1a1a2e;border:1px solid #e5e7eb;border-bottom-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+  
+  /* Step boxes */
+  .step-container{background:#F8F7FF;border:1px solid #e0e7ff;border-radius:10px;padding:14px;margin-top:8px}
+  .step-row{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid #e5e7eb}
+  .step-row:last-child{border-bottom:none}
+  .step-n{width:24px;height:24px;background:#4F46E5;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+  .step-txt{font-size:13.5px;color:#374151;line-height:1.6}
+  .math-inline{font-family:'Courier New',monospace;background:#e0e7ff;color:#3730a3;padding:2px 8px;border-radius:4px;font-size:13px}
+  
+  /* Typing */
+  .typing{display:flex;align-items:center;gap:5px;padding:12px 16px;background:#fff;border:1px solid #e5e7eb;border-radius:14px;align-self:flex-start;border-bottom-left-radius:4px}
+  .dot{width:7px;height:7px;background:#9ca3af;border-radius:50%;animation:blink 1.2s infinite}
+  .dot:nth-child(2){animation-delay:.4s}
+  .dot:nth-child(3){animation-delay:.8s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+  /* Input area */
+  .input-area{padding:16px 20px;border-top:1px solid #e5e7eb;background:#fff}
+  .file-preview{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#F3F4F6;border-radius:8px;margin-bottom:8px;font-size:13px;color:#374151}
+  .file-preview button{background:none;border:none;cursor:pointer;color:#9ca3af;font-size:16px;margin-left:auto;display:flex;align-items:center}
+  .input-row{display:flex;gap:8px;align-items:flex-end}
+  .attach-btn{width:44px;height:44px;background:#F3F4F6;border:1px solid #e5e7eb;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b7280;font-size:18px;flex-shrink:0;transition:all .15s;position:relative}
+  .attach-btn:hover{background:#e5e7eb}
+  .attach-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  textarea.msg-box{flex:1;padding:10px 14px;border:1px solid #d1d5db;border-radius:10px;font-size:14px;font-family:inherit;resize:none;min-height:44px;max-height:130px;outline:none;transition:border-color .15s;color:#1a1a2e;background:#fff}
+  textarea.msg-box:focus{border-color:#4F46E5;box-shadow:0 0 0 3px rgba(79,70,229,.08)}
+  .send-btn{width:44px;height:44px;background:#4F46E5;border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;flex-shrink:0;transition:opacity .15s}
+  .send-btn:hover{opacity:.88}
+  .send-btn:disabled{opacity:.35;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon"><i class="ti ti-atom-2"></i></div>
+    <div>
+      <div class="logo-title">EstudiApp Colombia</div>
+      <div class="logo-sub">Bachillerato 10° &amp; 11° · Universidad</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="mode-btn active" onclick="setMode(this,'chat')">💬 Asistente</button>
+    <button class="mode-btn" onclick="setMode(this,'upload')">📎 Subir tarea</button>
+  </div>
+</div>
+
+<div class="app-body">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Grado 10°</div>
+      <button class="sub-btn" onclick="setSubject(this,'esp10','Español 10°')"><i class="ti ti-book-2"></i> Español <span class="badge b10">10°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'mat10','Matemáticas 10°')"><i class="ti ti-math-function"></i> Matemáticas <span class="badge b10">10°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'qui10','Química 10°')"><i class="ti ti-flask"></i> Química <span class="badge b10">10°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'fis10','Física 10°')"><i class="ti ti-wave-sine"></i> Física <span class="badge b10">10°</span></button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Grado 11°</div>
+      <button class="sub-btn" onclick="setSubject(this,'esp11','Español 11°')"><i class="ti ti-book-2"></i> Español <span class="badge b11">11°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'mat11','Matemáticas 11°')"><i class="ti ti-math-function"></i> Matemáticas <span class="badge b11">11°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'qui11','Química 11°')"><i class="ti ti-flask"></i> Química <span class="badge b11">11°</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'fis11','Física 11°')"><i class="ti ti-wave-sine"></i> Física <span class="badge b11">11°</span></button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Universidad</div>
+      <button class="sub-btn" onclick="setSubject(this,'matU','Matemáticas Uni')"><i class="ti ti-math-function"></i> Matemáticas <span class="badge bU">Uni</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'alg','Álgebra Lineal')"><i class="ti ti-variable"></i> Álgebra <span class="badge bU">Uni</span></button>
+      <button class="sub-btn" onclick="setSubject(this,'fisU','Física Uni')"><i class="ti ti-wave-sine"></i> Física <span class="badge bU">Uni</span></button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <!-- Topic shortcuts -->
+    <div class="topic-bar" id="topic-bar">
+      <button class="topic-chip" onclick="quickSend('Resuelve paso a paso: 2x + 5 = 13')">📐 Ecuación</button>
+      <button class="topic-chip" onclick="quickSend('Explícame la primera ley de Newton con un ejemplo')">⚛️ Newton</button>
+      <button class="topic-chip" onclick="quickSend('¿Qué es el enlace covalente y cuándo ocurre?')">🔬 Química</button>
+      <button class="topic-chip" onclick="quickSend('Ayúdame a analizar un texto literario colombiano')">📖 Literario</button>
+      <button class="topic-chip" onclick="quickSend('Calcula ∫(2x+3)dx paso a paso')">∫ Integral</button>
+      <button class="topic-chip" onclick="quickSend('Explica álgebra de matrices con un ejemplo')">🔢 Matrices</button>
+    </div>
+
+    <!-- Chat messages -->
+    <div class="chat-area" id="chat">
+      <div class="welcome">
+        <h2>¡Bienvenido a EstudiApp Colombia! 🎓</h2>
+        <p>Soy tu asistente de estudio con inteligencia artificial. Puedo ayudarte con ejercicios paso a paso, análisis de tareas, explicaciones y mucho más. Elige una materia en el menú o escríbeme directamente.</p>
+        <div class="welcome-chips">
+          <span class="w-chip">Español 10° y 11°</span>
+          <span class="w-chip">Matemáticas</span>
+          <span class="w-chip">Química</span>
+          <span class="w-chip">Física</span>
+          <span class="w-chip">Álgebra Lineal</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="file-preview" id="file-preview" style="display:none"></div>
+      <div class="input-row">
+        <label class="attach-btn" title="Adjuntar imagen o PDF de tu tarea">
+          <i class="ti ti-paperclip"></i>
+          <input type="file" id="file-input" accept=".pdf,.png,.jpg,.jpeg" onchange="handleFile(this)">
+        </label>
+        <textarea class="msg-box" id="msg-input"
+          placeholder="Escribe tu pregunta, un ejercicio o pide una explicación..."
+          rows="1"
+          oninput="autoResize(this)"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg()}"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMsg()" title="Enviar">
+          <i class="ti ti-send"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+let currentSubjectId = null;
+let currentSubjectName = 'materia general';
+let conversationHistory = [];
+let uploadedFile = null;
+let uploadedFileB64 = null;
+let uploadedFileMime = null;
+
+// ─── Subject context ─────────────────────────────────────────────────────────
+const CTX = {
+  esp10:`Español de grado décimo (10°) en Colombia según el currículo del MEN. Temas: análisis literario de textos clásicos y modernos, figuras literarias, gramática avanzada, ortografía y puntuación, redacción de textos expositivos, comprensión lectora, géneros literarios.`,
+  esp11:`Español de grado undécimo (11°) en Colombia. Temas: literatura contemporánea latinoamericana, narrativa, ensayo argumentativo, preguntas tipo ICFES/Saber 11, discurso oral y escrito, conectores lógicos.`,
+  mat10:`Matemáticas de grado décimo (10°) en Colombia. Temas: trigonometría (razones trigonométricas, ley del seno y coseno), funciones (dominio, rango, graficación), logaritmos y exponenciales, estadística descriptiva, probabilidad, geometría analítica.`,
+  mat11:`Matemáticas de grado undécimo (11°) en Colombia. Temas: límites y continuidad, introducción a las derivadas, vectores en R² y R³, geometría espacial, series y sucesiones, precálculo, preparación para Saber 11.`,
+  qui10:`Química de grado décimo (10°) en Colombia. Temas: tabla periódica y propiedades periódicas, enlace químico (iónico, covalente, metálico), nomenclatura IUPAC, reacciones químicas y tipos, balanceo de ecuaciones, estequiometría, ácidos y bases, soluciones.`,
+  qui11:`Química de grado undécimo (11°) en Colombia. Temas: cinética química, equilibrio químico (constante K), electroquímica y celdas electrolíticas, química orgánica básica (hidrocarburos, grupos funcionales, isomería), termoquímica.`,
+  fis10:`Física de grado décimo (10°) en Colombia. Temas: cinemática (MRU, MRUV), dinámica y leyes de Newton, fuerzas (fricción, normal, peso), trabajo, energía (cinética y potencial), conservación de energía, movimiento circular y parabólico.`,
+  fis11:`Física de grado undécimo (11°) en Colombia. Temas: oscilaciones y ondas mecánicas, óptica geométrica (reflexión, refracción, lentes), electromagnetismo básico (campo eléctrico, ley de Coulomb, circuitos), termodinámica (primera y segunda ley).`,
+  matU:`Matemáticas universitarias (cálculo). Temas: límites, continuidad, derivadas (regla de la cadena, derivación implícita), integrales (por sustitución, por partes), integrales impropias, series de Taylor, ecuaciones diferenciales ordinarias, cálculo multivariable (parciales, gradiente).`,
+  alg:`Álgebra lineal universitaria. Temas: vectores y espacios vectoriales, matrices (operaciones, determinantes, inversa, rango), sistemas de ecuaciones lineales (Gauss-Jordan, Cramer), transformaciones lineales, valores propios y vectores propios, diagonalización, espacios con producto interno.`,
+  fisU:`Física universitaria (cálculo-based). Temas: mecánica clásica (Lagrangiana introductoria), campo eléctrico y potencial, ley de Gauss, corriente y circuitos (Kirchhoff), campo magnético, inducción electromagnética, ecuaciones de Maxwell, óptica física (interferencia, difracción), ondas mecánicas avanzadas.`
+};
+
+const QUICK = {
+  esp10:['Analiza figuras literarias de un texto','¿Qué es un texto expositivo?','Reglas de acentuación','Tipos de narrador'],
+  esp11:['Estructura de un ensayo argumentativo','Conectores de concesión y contraste','Texto tipo ICFES: ¿cómo analizarlo?','Boom latinoamericano: autores y obras'],
+  mat10:['Resuelve: sen(30°)·cos(60°)','Grafica f(x)=x²−4x+3','Balancea con logaritmos: 2^x=32','Probabilidad de evento compuesto'],
+  mat11:['Límite de (x²−4)/(x−2) cuando x→2','Derivada de f(x)=3x³−sen(x)','Vector resultante de u=(2,−1) y v=(3,4)','Serie aritmética: suma de los primeros 20'],
+  qui10:['Nomenclatura: H₂SO₄','Electrones de valencia del Carbono','Balancea: Fe + O₂ → Fe₂O₃','Diferencia entre enlace iónico y covalente'],
+  qui11:['pH de HCl 0.1 M','Ley de velocidad de reacción 2A→B','Electrolisis del agua: semirreacciones','Isómeros del butano (C₄H₁₀)'],
+  fis10:['MRUV: d con v₀=10m/s, a=2m/s², t=3s','Fuerza neta con μ=0.3, m=5kg','Energía cinética de 2kg a 15m/s','Parabólico: alcance horizontal'],
+  fis11:['Velocidad de onda: λ=0.5m, f=440Hz','Refracción: ley de Snell n₁=1, n₂=1.5, θ₁=30°','Campo eléctrico de carga puntual 3μC a 0.2m','Primera ley termodinámica con ejemplo'],
+  matU:['∫(3x²+2x−5)dx','Derivada implícita de x²+y²=25','Serie de Taylor de sen(x) en x=0','EDO: dy/dx = 2y, y(0)=1'],
+  alg:['Multiplicar A=(2,1;3,4) por B=(1,0;2,3)','Determinante de matriz 3×3','Resolver sistema 2x+y=5, x−y=1 con matrices','Valores propios de A=(4,1;2,3)'],
+  fisU:['Ley de Gauss para esfera cargada','Fuerza magnética sobre conductor','Inducción de Faraday: flujo cambiante','Interferencia constructiva: condición']
+};
+
+// ─── UI helpers ──────────────────────────────────────────────────────────────
+function setMode(btn, m) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (m === 'upload') {
+    document.getElementById('file-input').click();
+  }
+}
+
+function setSubject(btn, id, name) {
+  currentSubjectId = id;
+  currentSubjectName = name;
+  document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTopicBar(id);
+  addBotBubble(`Listo, estás en <b>${name}</b>. ¿Qué quieres resolver o aprender hoy? Puedes escribirme, subir una foto de tu tarea, o usar los accesos rápidos de arriba.`);
+}
+
+function renderTopicBar(id) {
+  const shortcuts = QUICK[id] || ['Explicar el tema','Dar un ejercicio','Resolver un ejemplo','Hacer un resumen'];
+  document.getElementById('topic-bar').innerHTML = shortcuts
+    .map(t => `<button class="topic-chip" onclick="quickSend('${t.replace(/'/g,"\\'")}')">📌 ${t}</button>`)
+    .join('');
+}
+
+function quickSend(text) {
+  document.getElementById('msg-input').value = text;
+  sendMsg();
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 130) + 'px';
+}
+
+// ─── File handling ────────────────────────────────────────────────────────────
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  uploadedFile = file;
+  uploadedFileMime = file.type;
+  const prev = document.getElementById('file-preview');
+  prev.style.display = 'flex';
+  prev.innerHTML = `<i class="ti ti-file-description" style="color:#4F46E5;font-size:18px"></i><span style="flex:1">${file.name}</span><button onclick="clearFile()" title="Quitar"><i class="ti ti-x"></i></button>`;
+  const reader = new FileReader();
+  reader.onload = e => { uploadedFileB64 = e.target.result.split(',')[1]; };
+  reader.readAsDataURL(file);
+}
+
+function clearFile() {
+  uploadedFile = null; uploadedFileB64 = null; uploadedFileMime = null;
+  document.getElementById('file-preview').style.display = 'none';
+  document.getElementById('file-input').value = '';
+}
+
+// ─── Chat render ──────────────────────────────────────────────────────────────
+function scrollDown() {
+  const c = document.getElementById('chat');
+  c.scrollTop = c.scrollHeight;
+}
+
+function addUserBubble(text) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap user-wrap';
+  wrap.innerHTML = `<div class="msg-label"><i class="ti ti-user" style="font-size:12px"></i> Tú</div><div class="bubble user">${escHtml(text)}</div>`;
+  chat.appendChild(wrap);
+  scrollDown();
+}
+
+function addBotBubble(html) {
+  const chat = document.getElementById('chat');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-wrap bot-wrap';
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.innerHTML = '<i class="ti ti-robot" style="font-size:12px"></i> EstudiApp';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble bot';
+  bubble.innerHTML = html;
+  wrap.appendChild(label);
+  wrap.appendChild(bubble);
+  chat.appendChild(wrap);
+  scrollDown();
+  return bubble;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat');
+  const d = document.createElement('div');
+  d.id = 'typing-ind';
+  d.className = 'typing';
+  d.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  chat.appendChild(d);
+  scrollDown();
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing-ind');
+  if (t) t.remove();
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ─── Main send ────────────────────────────────────────────────────────────────
+async function sendMsg() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text && !uploadedFile) return;
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+
+  const displayText = uploadedFile
+    ? `${text || 'Analiza esta tarea'} 📎 ${uploadedFile.name}`
+    : text;
+  addUserBubble(displayText);
+  input.value = '';
+  input.style.height = 'auto';
+
+  const subCtx = currentSubjectId ? CTX[currentSubjectId] : 'bachillerato colombiano o universidad';
+
+  // Build content array
+  let userContent = [];
+  if (uploadedFile && uploadedFileB64) {
+    if (uploadedFileMime.startsWith('image/')) {
+      userContent.push({ type:'image', source:{ type:'base64', media_type: uploadedFileMime, data: uploadedFileB64 } });
+    } else if (uploadedFileMime === 'application/pdf') {
+      userContent.push({ type:'document', source:{ type:'base64', media_type:'application/pdf', data: uploadedFileB64 } });
+    }
+  }
+  userContent.push({ type:'text', text: text || 'Analiza el archivo adjunto y ayúdame con los ejercicios.' });
+
+  conversationHistory.push({ role:'user', content: userContent });
+  clearFile();
+  showTyping();
+
+  const SYSTEM = `Eres EstudiApp, un asistente educativo experto para estudiantes colombianos de bachillerato (grados 10° y 11°) y universidad, creado para ayudar con tareas, ejercicios y aprendizaje.
+
+MATERIA ACTUAL: ${subCtx}
+
+INSTRUCCIONES FUNDAMENTALES:
+1. Responde SIEMPRE en español colombiano claro, cálido y pedagógico.
+2. Para CUALQUIER ejercicio matemático, físico, químico, algebraico o lógico: resuelve paso a paso. Numera cada paso con "Paso 1:", "Paso 2:", etc. Muestra CADA operación intermedia.
+3. Para ECUACIONES: muestra la ecuación original, la operación que aplicas en cada paso, y la solución con verificación final.
+4. Para FÍSICA: escribe la fórmula, sustituye los valores con unidades, calcula y da la respuesta con unidades.
+5. Para QUÍMICA: balancea ecuaciones mostrando el proceso, nombra compuestos correctamente, explica conceptos con analogías colombianas cotidianas.
+6. Para ESPAÑOL: ayuda con análisis literario, estructura del texto, figuras retóricas. No redactes ensayos completos por el estudiante; en cambio, guíalo con preguntas y esquemas.
+7. Si el estudiante sube una imagen o PDF, describe lo que ves e identifica los ejercicios o preguntas para resolverlos uno a uno.
+8. Usa HTML sencillo en tus respuestas: <b>término</b> para conceptos clave, <br> para saltos de línea. NO uses markdown.
+9. Al final de cada respuesta, propón 1-2 ejercicios similares para practicar con la frase "¿Quieres practicar? Intenta: ..."
+10. Si el estudiante comete un error, corrígelo con amabilidad, explica qué salió mal y muestra la forma correcta.
+11. Sé motivador: frases como "¡Muy bien!", "Eso es correcto", "Casi lo tienes, solo falta..." hacen la diferencia.
+12. Mantén el hilo de la conversación: recuerda los ejercicios previos dentro de esta sesión para dar contexto.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1200,
+        system: SYSTEM,
+        messages: conversationHistory
+      })
+    });
+    const data = await resp.json();
+    hideTyping();
+
+    const answer = (data.content && data.content[0] && data.content[0].text)
+      ? data.content[0].text
+      : 'No pude generar una respuesta. Intenta de nuevo.';
+
+    conversationHistory.push({ role:'assistant', content: answer });
+    // Keep history manageable
+    if (conversationHistory.length > 24) {
+      conversationHistory = conversationHistory.slice(-20);
+    }
+
+    addBotBubble(answer);
+  } catch (err) {
+    hideTyping();
+    addBotBubble('⚠️ Ocurrió un error de conexión. Por favor verifica tu internet e intenta de nuevo.');
+  }
+
+  btn.disabled = false;
+}
+</script>
+</body>
+</html>
